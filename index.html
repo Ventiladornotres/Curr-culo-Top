@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currículo Ultra - Gerador Profissional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Montserrat:wght@300;400;600;700&family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- VARIÁVEIS CSS --- */
+        :root {
+            --primary-color: #2563eb;
+            --sidebar-bg: #f3f4f6;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --font-main: 'Montserrat', sans-serif;
+            --photo-size: 140px;
+            --photo-radius: 50%;
+        }
+
+        body { font-family: 'Open Sans', sans-serif; background-color: #e2e8f0; }
+
+        /* --- FOLHA A4 --- */
+        .a4-page {
+            width: 210mm;
+            min-height: 297mm;
+            background: white;
+            margin: 20px auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: grid;
+            grid-template-columns: 30% 70%;
+            font-family: var(--font-main);
+            color: var(--text-main);
+        }
+
+        /* --- COLUNAS --- */
+        .sidebar {
+            background-color: var(--sidebar-bg);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            border-right: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .main-content {
+            padding: 40px 35px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        /* --- ELEMENTOS DO DESIGN --- */
+        .profile-img {
+            width: var(--photo-size);
+            height: var(--photo-size);
+            object-fit: cover;
+            border-radius: var(--photo-radius);
+            margin: 0 auto;
+            border: 4px solid white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        h1.name {
+            font-size: 28pt;
+            font-weight: 800;
+            line-height: 1.1;
+            text-transform: uppercase;
+            color: var(--primary-color);
+            letter-spacing: -0.5px;
+        }
+        
+        h2.role {
+            font-size: 14pt;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-top: 5px;
+            letter-spacing: 1px;
+        }
+
+        h3.section-title {
+            font-size: 11pt;
+            font-weight: 700;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+            color: var(--text-main);
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar h3.section-title {
+            border-color: rgba(0,0,0,0.1);
+        }
+
+        .item-block { margin-bottom: 15px; page-break-inside: avoid; }
+        .item-title { font-weight: 700; font-size: 11pt; }
+        .item-subtitle { font-size: 9pt; font-weight: 600; color: var(--primary-color); }
+        .item-date { font-size: 9pt; color: var(--text-muted); font-style: italic; margin-bottom: 4px; }
+        .item-desc { font-size: 9.5pt; line-height: 1.5; color: #374151; white-space: pre-line; text-align: justify; }
+
+        .contact-row { display: flex; align-items: center; gap: 10px; font-size: 9pt; margin-bottom: 8px; color: #374151; word-break: break-all; }
+        .icon { width: 16px; height: 16px; fill: var(--primary-color); flex-shrink: 0; }
+
+        .skill-tag {
+            display: inline-block;
+            background: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 8pt;
+            font-weight: 600;
+            margin-bottom: 6px;
+            border: 1px solid rgba(0,0,0,0.1);
+            color: #333;
+        }
+
+        /* --- IMPRESSÃO --- */
+        @media print {
+            body { background: white; margin: 0; padding: 0; }
+            .no-print { display: none !important; }
+            .a4-page {
+                margin: 0;
+                width: 100%;
+                height: 100%;
+                box-shadow: none;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            #preview-container {
+                display: block !important;
+                position: absolute;
+                top: 0; left: 0;
+                width: 100%;
+                z-index: 9999;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .a4-page { display: flex; flex-direction: column; width: 100%; min-height: auto; }
+            .sidebar { padding: 20px; border-right: none; border-bottom: 1px solid #eee; }
+        }
+
+        .accordion-header { cursor: pointer; user-select: none; }
+        .color-dot { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+        .color-dot.active { border-color: #333; transform: scale(1.1); }
+        
+        /* Botões de estilo de foto */
+        .style-btn { 
+            border: 1px solid #e2e8f0; 
+            padding: 6px; 
+            border-radius: 6px; 
+            background: white; 
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .style-btn:hover { background: #f1f5f9; }
+        .style-btn.active { border-color: #2563eb; background: #eff6ff; color: #2563eb; font-weight: bold; }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+    <!-- SVGs -->
+    <svg style="display: none;">
+        <symbol id="icon-phone" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></symbol>
+        <symbol id="icon-mail" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></symbol>
+        <symbol id="icon-map" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></symbol>
+        <symbol id="icon-link" viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></symbol>
+    </svg>
+
+    <!-- HEADER -->
+    <header class="no-print bg-slate-900 text-white p-3 shadow-lg z-20 flex flex-wrap gap-4 justify-between items-center shrink-0">
+        <div class="flex items-center gap-2">
+            <span class="text-2xl">🚀</span>
+            <div>
+                <h1 class="font-bold leading-tight">Currículo Ultra</h1>
+                <p class="text-[10px] text-gray-400">Personalize e baixe</p>
+            </div>
+        </div>
+
+        <div class="flex gap-4 items-center overflow-x-auto pb-1 md:pb-0">
+            <div class="flex gap-2 bg-slate-800 p-1.5 rounded-full">
+                <div class="color-dot active bg-blue-600" onclick="setTheme('#2563eb', this)"></div>
+                <div class="color-dot bg-emerald-600" onclick="setTheme('#059669', this)"></div>
+                <div class="color-dot bg-purple-600" onclick="setTheme('#7c3aed', this)"></div>
+                <div class="color-dot bg-rose-600" onclick="setTheme('#e11d48', this)"></div>
+                <div class="color-dot bg-slate-700" onclick="setTheme('#334155', this)"></div>
+            </div>
+            <select onchange="setFont(this.value)" class="text-xs bg-slate-800 border border-slate-700 rounded px-2 py-1 outline-none">
+                <option value="'Montserrat', sans-serif">Moderna</option>
+                <option value="'Merriweather', serif">Clássica</option>
+                <option value="'Open Sans', sans-serif">Limpa</option>
+            </select>
+        </div>
+
+        <button onclick="window.print()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded font-bold text-sm shadow flex items-center gap-2 transition-transform active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            Baixar PDF
+        </button>
+    </header>
+
+    <!-- MOBILE TABS -->
+    <div class="no-print md:hidden flex bg-slate-800 text-white shrink-0">
+        <button onclick="switchTab('edit')" id="tab-edit" class="flex-1 py-3 text-sm font-bold bg-slate-700 border-b-4 border-blue-500">📝 Editar</button>
+        <button onclick="switchTab('view')" id="tab-view" class="flex-1 py-3 text-sm font-bold text-gray-400 border-b-4 border-transparent">👁️ Ver Resultado</button>
+    </div>
+
+    <!-- MAIN -->
+    <div class="flex-1 flex overflow-hidden relative">
+        
+        <!-- EDITOR -->
+        <div id="editor-panel" class="no-print w-full md:w-5/12 bg-white border-r overflow-y-auto p-5 pb-24">
+            
+            <!-- Dados Pessoais & Foto -->
+            <div class="mb-4 border rounded-lg shadow-sm overflow-hidden">
+                <div class="accordion-header bg-gray-50 p-3 font-bold text-gray-700 flex justify-between" onclick="toggleAccordion('acc-personal')">
+                    1. Dados Pessoais & Foto <span>▼</span>
+                </div>
+                <div id="acc-personal" class="p-4 space-y-3 bg-white">
+                    <!-- Controle de Foto -->
+                    <div class="bg-blue-50 p-3 rounded-lg border border-blue-100 mb-2">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-14 h-14 bg-white rounded-full flex items-center justify-center text-gray-400 text-[10px] overflow-hidden border shadow-sm shrink-0">
+                                <img id="prev-photo-input" class="w-full h-full object-cover hidden">
+                                <span id="txt-photo-input">Sem Foto</span>
+                            </div>
+                            <div class="flex-1">
+                                <input type="file" accept="image/*" onchange="loadPhoto(event)" class="text-xs w-full mb-1">
+                                <label class="flex items-center gap-2 text-xs text-gray-600">
+                                    <input type="checkbox" onchange="togglePhotoDisplay(this.checked)"> Esconder foto
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Controles de Estilo da Foto -->
+                        <div class="grid grid-cols-2 gap-2 mb-2">
+                            <div>
+                                <label class="block text-[10px] font-bold text-gray-500 mb-1 uppercase">Formato</label>
+                                <div class="flex gap-1">
+                                    <button onclick="setPhotoShape('circle')" class="style-btn active flex-1 flex justify-center" title="Redondo"><div class="w-3 h-3 rounded-full bg-current"></div></button>
+                                    <button onclick="setPhotoShape('rounded')" class="style-btn flex-1 flex justify-center" title="Arredondado"><div class="w-3 h-3 rounded bg-current"></div></button>
+                                    <button onclick="setPhotoShape('square')" class="style-btn flex-1 flex justify-center" title="Quadrado"><div class="w-3 h-3 bg-current"></div></button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-gray-500 mb-1 uppercase">Tamanho</label>
+                                <div class="flex gap-1">
+                                    <button onclick="setPhotoSize('small')" class="style-btn flex-1 text-[10px]">P</button>
+                                    <button onclick="setPhotoSize('medium')" class="style-btn active flex-1 text-[10px]">M</button>
+                                    <button onclick="setPhotoSize('large')" class="style-btn flex-1 text-[10px]">G</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <input type="text" placeholder="Nome Completo" class="w-full p-2 border rounded" oninput="upd('name', this.value)">
+                    <input type="text" placeholder="Cargo (Ex: Desenvolvedor Web)" class="w-full p-2 border rounded" oninput="upd('role', this.value)">
+                    
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" placeholder="Telefone" class="w-full p-2 border rounded text-sm" oninput="upd('phone', this.value)">
+                        <input type="text" placeholder="E-mail" class="w-full p-2 border rounded text-sm" oninput="upd('email', this.value)">
+                    </div>
+                    <input type="text" placeholder="Cidade / Estado" class="w-full p-2 border rounded text-sm" oninput="upd('local', this.value)">
+                    <div class="pt-2 border-t mt-2">
+                        <label class="block text-xs font-bold text-gray-500 mb-1">LINKS (Opcional)</label>
+                        <input type="text" placeholder="LinkedIn ou Site" class="w-full p-2 border rounded text-sm" oninput="upd('link', this.value)">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resumo -->
+            <div class="mb-4 border rounded-lg shadow-sm overflow-hidden">
+                <div class="accordion-header bg-gray-50 p-3 font-bold text-gray-700 flex justify-between" onclick="toggleAccordion('acc-about')">
+                    2. Resumo Profissional <span>▼</span>
+                </div>
+                <div id="acc-about" class="p-4 bg-white hidden">
+                    <textarea class="w-full p-2 border rounded h-32 text-sm" placeholder="Escreva um parágrafo sobre sua trajetória..." oninput="upd('about', this.value)"></textarea>
+                </div>
+            </div>
+
+            <!-- Experiência -->
+            <div class="mb-4 border rounded-lg shadow-sm overflow-hidden">
+                <div class="accordion-header bg-gray-50 p-3 font-bold text-gray-700 flex justify-between" onclick="toggleAccordion('acc-exp')">
+                    3. Experiência <span>▼</span>
+                </div>
+                <div id="acc-exp" class="p-4 bg-white hidden">
+                    <div id="list-exp" class="space-y-4 mb-3"></div>
+                    <button onclick="addItem('exp')" class="w-full py-2 border-2 border-dashed border-blue-300 text-blue-600 rounded font-bold hover:bg-blue-50">+ Adicionar Experiência</button>
+                </div>
+            </div>
+
+            <!-- Formação -->
+            <div class="mb-4 border rounded-lg shadow-sm overflow-hidden">
+                <div class="accordion-header bg-gray-50 p-3 font-bold text-gray-700 flex justify-between" onclick="toggleAccordion('acc-edu')">
+                    4. Formação & Cursos <span>▼</span>
+                </div>
+                <div id="acc-edu" class="p-4 bg-white hidden">
+                    <div id="list-edu" class="space-y-4 mb-3"></div>
+                    <button onclick="addItem('edu')" class="w-full py-2 border-2 border-dashed border-gray-300 text-gray-600 rounded font-bold hover:bg-gray-50">+ Adicionar Formação</button>
+                </div>
+            </div>
+
+            <!-- Projetos -->
+            <div class="mb-4 border rounded-lg shadow-sm overflow-hidden">
+                <div class="accordion-header bg-gray-50 p-3 font-bold text-gray-700 flex justify-between" onclick="toggleAccordion('acc-proj')">
+                    5. Projetos & Portfólio <span>▼</span>
+                </div>
+                <div id="acc-proj" class="p-4 bg-white hidden">
+                    <p class="text-xs text-gray-500 mb-2">Destaque trabalhos importantes ou links.</p>
+                    <div id="list-proj" class="space-y-4 mb-3"></div>
+                    <button onclick="addItem('proj')" class="w-full py-2 border-2 border-dashed border-purple-300 text-purple-600 rounded font-bold hover:bg-purple-50">+ Adicionar Projeto</button>
+                </div>
+            </div>
+
+            <!-- Habilidades -->
+            <div class="mb-4 border rounded-lg shadow-sm overflow-hidden">
+                <div class="accordion-header bg-gray-50 p-3 font-bold text-gray-700 flex justify-between" onclick="toggleAccordion('acc-skills')">
+                    6. Habilidades & Idiomas <span>▼</span>
+                </div>
+                <div id="acc-skills" class="p-4 bg-white hidden">
+                    <label class="block text-xs font-bold text-gray-500 mb-1">HABILIDADES (Uma por linha)</label>
+                    <textarea rows="4" class="w-full p-2 border rounded text-sm mb-4" placeholder="Excel Avançado&#10;Gestão de Equipes&#10;Inglês Fluente" oninput="renderSkills(this.value)"></textarea>
+                    
+                    <label class="block text-xs font-bold text-gray-500 mb-1">CERTIFICAÇÕES (Opcional)</label>
+                    <textarea rows="3" class="w-full p-2 border rounded text-sm" placeholder="Scrum Master - 2022&#10;Google Analytics - 2021" oninput="renderCerts(this.value)"></textarea>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- PREVIEW -->
+        <div id="preview-container" class="hidden md:block w-full md:w-7/12 bg-gray-600 overflow-y-auto p-0 md:p-8 flex justify-center shadow-inner">
+            
+            <div class="a4-page" id="cv-paper">
+                <!-- SIDEBAR -->
+                <div class="sidebar">
+                    <div id="photo-container" class="flex justify-center">
+                        <div class="relative">
+                            <img src="https://via.placeholder.com/150" id="out-photo" class="profile-img hidden">
+                            <div id="photo-placeholder" class="profile-img bg-gray-200 flex items-center justify-center text-gray-400 text-xs text-center p-2">
+                                Foto
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contato -->
+                    <div>
+                        <h3 class="section-title">Contato</h3>
+                        <div class="contact-row" id="out-phone-box" style="display:none">
+                            <svg class="icon"><use href="#icon-phone"></use></svg> <span id="out-phone"></span>
+                        </div>
+                        <div class="contact-row" id="out-email-box" style="display:none">
+                            <svg class="icon"><use href="#icon-mail"></use></svg> <span id="out-email"></span>
+                        </div>
+                        <div class="contact-row" id="out-local-box" style="display:none">
+                            <svg class="icon"><use href="#icon-map"></use></svg> <span id="out-local"></span>
+                        </div>
+                        <div class="contact-row" id="out-link-box" style="display:none">
+                            <svg class="icon"><use href="#icon-link"></use></svg> <span id="out-link"></span>
+                        </div>
+                    </div>
+
+                    <!-- Skills -->
+                    <div id="sec-skills" style="display:none">
+                        <h3 class="section-title">Competências</h3>
+                        <div id="out-skills"></div>
+                    </div>
+
+                    <!-- Certificações -->
+                    <div id="sec-certs" style="display:none">
+                        <h3 class="section-title">Certificações</h3>
+                        <div id="out-certs" class="text-sm text-gray-700 leading-relaxed"></div>
+                    </div>
+                </div>
+
+                <!-- MAIN CONTENT -->
+                <div class="main-content">
+                    <div>
+                        <h1 id="out-name" class="name">SEU NOME</h1>
+                        <h2 id="out-role" class="role">Cargo Desejado</h2>
+                    </div>
+
+                    <div id="sec-about" style="display:none">
+                        <h3 class="section-title">Perfil</h3>
+                        <p id="out-about" class="item-desc"></p>
+                    </div>
+
+                    <div id="sec-exp" style="display:none">
+                        <h3 class="section-title">Experiência</h3>
+                        <div id="out-exp" class="flex flex-col gap-5"></div>
+                    </div>
+
+                    <div id="sec-proj" style="display:none">
+                        <h3 class="section-title">Projetos</h3>
+                        <div id="out-proj" class="flex flex-col gap-4"></div>
+                    </div>
+
+                    <div id="sec-edu" style="display:none">
+                        <h3 class="section-title">Formação</h3>
+                        <div id="out-edu" class="flex flex-col gap-4"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- ESTADO ---
+        let data = {
+            exp: [{id: 1, role:'', company:'', period:'', desc:''}],
+            edu: [{id: 1, course:'', school:'', period:''}],
+            proj: [{id: 1, title:'', link:'', desc:''}]
+        };
+
+        // --- NAVEGAÇÃO UI ---
+        function switchTab(tab) {
+            const edit = document.getElementById('editor-panel');
+            const view = document.getElementById('preview-container');
+            const bEdit = document.getElementById('tab-edit');
+            const bView = document.getElementById('tab-view');
+
+            if (tab === 'edit') {
+                edit.style.display = 'block';
+                view.classList.add('hidden'); view.classList.remove('block');
+                bEdit.classList.add('bg-slate-700','border-blue-500','text-white'); bEdit.classList.remove('text-gray-400','border-transparent');
+                bView.classList.remove('bg-slate-700','border-blue-500','text-white'); bView.classList.add('text-gray-400','border-transparent');
+            } else {
+                edit.style.display = 'none';
+                view.classList.remove('hidden'); view.classList.add('block');
+                bView.classList.add('bg-slate-700','border-blue-500','text-white'); bView.classList.remove('text-gray-400','border-transparent');
+                bEdit.classList.remove('bg-slate-700','border-blue-500','text-white'); bEdit.classList.add('text-gray-400','border-transparent');
+            }
+        }
+
+        function toggleAccordion(id) {
+            const el = document.getElementById(id);
+            if (el.classList.contains('hidden')) el.classList.remove('hidden');
+            else el.classList.add('hidden');
+        }
+
+        // --- PERSONALIZAÇÃO ---
+        function setTheme(color, dot) {
+            document.documentElement.style.setProperty('--primary-color', color);
+            document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+            dot.classList.add('active');
+        }
+
+        function setFont(fontFamily) {
+            document.documentElement.style.setProperty('--font-main', fontFamily);
+        }
+
+        // --- FOTO SHAPE & SIZE ---
+        function setPhotoShape(shape) {
+            let radius = '50%';
+            if(shape === 'rounded') radius = '12px';
+            if(shape === 'square') radius = '0px';
+            document.documentElement.style.setProperty('--photo-radius', radius);
+            
+            // Visual feedback on buttons
+            // Simplified for demo: assumes buttons are siblings
+        }
+
+        function setPhotoSize(size) {
+            let s = '140px';
+            if(size === 'small') s = '100px';
+            if(size === 'large') s = '180px';
+            document.documentElement.style.setProperty('--photo-size', s);
+        }
+
+        // --- UPDATE TEXTOS ---
+        function upd(field, val) {
+            const el = document.getElementById('out-' + field);
+            if(el) el.innerText = val;
+            if(field === 'about') document.getElementById('sec-about').style.display = val.trim() ? 'block' : 'none';
+            if(['phone','email','local','link'].includes(field)) {
+                document.getElementById('out-'+field+'-box').style.display = val.trim() ? 'flex' : 'none';
+            }
+        }
+
+        // --- FOTO LOADING ---
+        function loadPhoto(event) {
+            const file = event.target.files[0];
+            if(file) {
+                const url = URL.createObjectURL(file);
+                document.getElementById('out-photo').src = url;
+                document.getElementById('out-photo').classList.remove('hidden');
+                document.getElementById('photo-placeholder').classList.add('hidden');
+                document.getElementById('prev-photo-input').src = url;
+                document.getElementById('prev-photo-input').classList.remove('hidden');
+                document.getElementById('txt-photo-input').classList.add('hidden');
+            }
+        }
+        function togglePhotoDisplay(hide) {
+            document.getElementById('photo-container').style.display = hide ? 'none' : 'flex';
+        }
+
+        // --- LISTAS SIMPLES ---
+        function renderSkills(val) {
+            const box = document.getElementById('sec-skills');
+            const div = document.getElementById('out-skills');
+            if(!val.trim()){ box.style.display = 'none'; return; }
+            box.style.display = 'block';
+            div.innerHTML = val.split('\n').filter(s=>s.trim()).map(s => `<span class="skill-tag">${s}</span>`).join('');
+        }
+        function renderCerts(val) {
+            const box = document.getElementById('sec-certs');
+            const div = document.getElementById('out-certs');
+            if(!val.trim()){ box.style.display = 'none'; return; }
+            box.style.display = 'block';
+            div.innerHTML = val.split('\n').filter(s=>s.trim()).map(s => `<div class="mb-1">• ${s}</div>`).join('');
+        }
+
+        // --- LISTAS COMPLEXAS ---
+        function renderInputs(type) {
+            const container = document.getElementById('list-' + type);
+            container.innerHTML = '';
+            data[type].forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'bg-gray-50 border p-3 rounded mb-2 relative group';
+                
+                let fields = '';
+                if(type === 'exp') {
+                    fields = `
+                        <input class="w-full p-1.5 border rounded text-sm mb-2 font-bold" placeholder="Cargo" value="${item.role}" oninput="updateItem('${type}', ${item.id}, 'role', this.value)">
+                        <div class="flex gap-2 mb-2">
+                            <input class="w-full p-1.5 border rounded text-sm" placeholder="Empresa" value="${item.company}" oninput="updateItem('${type}', ${item.id}, 'company', this.value)">
+                            <input class="w-full p-1.5 border rounded text-sm" placeholder="Período" value="${item.period}" oninput="updateItem('${type}', ${item.id}, 'period', this.value)">
+                        </div>
+                        <textarea class="w-full p-1.5 border rounded text-sm" rows="3" placeholder="Principais atividades..." oninput="updateItem('${type}', ${item.id}, 'desc', this.value)">${item.desc}</textarea>
+                    `;
+                } else if(type === 'edu') {
+                    fields = `
+                         <input class="w-full p-1.5 border rounded text-sm mb-2 font-bold" placeholder="Curso" value="${item.course}" oninput="updateItem('${type}', ${item.id}, 'course', this.value)">
+                         <div class="flex gap-2">
+                            <input class="w-full p-1.5 border rounded text-sm" placeholder="Instituição" value="${item.school}" oninput="updateItem('${type}', ${item.id}, 'school', this.value)">
+                            <input class="w-full p-1.5 border rounded text-sm" placeholder="Ano" value="${item.period}" oninput="updateItem('${type}', ${item.id}, 'period', this.value)">
+                        </div>
+                    `;
+                } else {
+                    fields = `
+                         <input class="w-full p-1.5 border rounded text-sm mb-2 font-bold" placeholder="Nome do Projeto" value="${item.title}" oninput="updateItem('${type}', ${item.id}, 'title', this.value)">
+                         <input class="w-full p-1.5 border rounded text-sm mb-2" placeholder="Link (Opcional)" value="${item.link}" oninput="updateItem('${type}', ${item.id}, 'link', this.value)">
+                         <textarea class="w-full p-1.5 border rounded text-sm" rows="2" placeholder="Descrição breve..." oninput="updateItem('${type}', ${item.id}, 'desc', this.value)">${item.desc}</textarea>
+                    `;
+                }
+                div.innerHTML = `<button onclick="remItem('${type}', ${item.id})" class="absolute top-2 right-2 text-red-400 hover:text-red-600 font-bold px-2">✕</button>${fields}`;
+                container.appendChild(div);
+            });
+            renderOutput(type);
+        }
+
+        function renderOutput(type) {
+            const section = document.getElementById('sec-' + type);
+            const output = document.getElementById('out-' + type);
+            const arr = data[type];
+            let hasContent = false;
+
+            output.innerHTML = arr.map(item => {
+                if(type === 'exp') {
+                    if(!item.role && !item.company) return ''; hasContent = true;
+                    return `<div class="item-block"><div class="item-title">${item.role}</div><div class="item-subtitle">${item.company}</div><div class="item-date">${item.period}</div><div class="item-desc">${item.desc}</div></div>`;
+                } else if (type === 'edu') {
+                    if(!item.course) return ''; hasContent = true;
+                    return `<div class="item-block"><div class="item-title">${item.course}</div><div class="item-subtitle">${item.school}</div><div class="item-date">${item.period}</div></div>`;
+                } else {
+                    if(!item.title) return ''; hasContent = true;
+                    return `<div class="item-block"><div class="item-title">${item.title}</div>${item.link ? `<a href="${item.link}" class="text-xs text-blue-600 underline mb-1 block">${item.link}</a>` : ''}<div class="item-desc">${item.desc}</div></div>`;
+                }
+            }).join('');
+            section.style.display = hasContent ? 'block' : 'none';
+        }
+
+        function addItem(type) { data[type].push({id: Date.now(), role:'', title:'', course:'', desc:'', company:'', school:'', period:'', link:''}); renderInputs(type); }
+        function remItem(type, id) {
+            if(data[type].length > 1) data[type] = data[type].filter(i => i.id !== id);
+            else data[type][0] = {id: Date.now(), role:'', title:'', course:'', desc:'', company:'', school:'', period:'', link:''};
+            renderInputs(type);
+        }
+        function updateItem(type, id, field, val) { const item = data[type].find(i => i.id === id); if(item) { item[field] = val; renderOutput(type); } }
+
+        renderInputs('exp'); renderInputs('edu'); renderInputs('proj');
+    </script>
+</body>
+</html>
+
+
